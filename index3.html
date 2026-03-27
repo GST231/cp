@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <title>Casa pagata</title>
+
+    <!-- Materialize CSS -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/materialize/1.0.0/css/materialize.min.css" rel="stylesheet">
+
+    <!-- Material Icons -->
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+
+    <style>
+        body {
+            margin: 30px;
+        }
+        #result-card {
+            display: none;
+        }
+        .number-input {
+            width: 120px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h4 class="center-align">Casa pagata</h4>
+
+        <!-- Input Row -->
+        <div class="row">
+            <div class="input-field col s5">
+                <input id="nome" type="text">
+                <label for="nome">Nome</label>
+            </div>
+
+            <div class="input-field col s5">
+                <input id="numero" type="number" min="0" step="0.0001" class="number-input">
+                <label for="numero">Numero</label>
+            </div>
+
+            <div class="col s2">
+                <button class="btn waves-effect waves-light" onclick="aggiungiRiga()">
+                    <i class="material-icons">add</i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Table -->
+        <table class="highlight">
+            <thead>
+                <tr>
+                    <th>Seleziona</th>
+                    <th>Squadra</th>
+                    <th>Quota</th>
+                    <th>Elimina</th>
+                </tr>
+            </thead>
+            <tbody id="table-body"></tbody>
+        </table>
+
+        <!-- Calcola Button -->
+        <div class="center-align" style="margin-top: 25px;">
+            <button class="btn-large green lighten-1 waves-effect waves-light" onclick="calcola()">
+                Calcola
+            </button>
+        </div>
+
+        <!-- Result Card -->
+        <div id="result-card" class="card blue lighten-4" style="margin-top: 30px;">
+            <div class="card-content">
+                <span class="card-title">Risultato</span>
+                <h5 id="result-value" class="blue-text text-darken-3"></h5>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Materialize JS -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/materialize/1.0.0/js/materialize.min.js"></script>
+
+    <script>
+        function aggiungiRiga() {
+            let nome = document.getElementById("nome").value.trim();
+            let numero = parseFloat(document.getElementById("numero").value);
+
+            if (!nome || isNaN(numero) || numero <= 0) {
+                M.toast({html: "Inserisci valori validi!"});
+                return;
+            }
+
+            let tbody = document.getElementById("table-body");
+            let row = document.createElement("tr");
+
+            row.innerHTML = `
+                <td><label><input type="checkbox" class="filled-in selezione" /><span></span></label></td>
+                <td>${nome}</td>
+                <td>${numero}</td>
+                <td>
+                    <button class="btn red lighten-1" onclick="this.parentNode.parentNode.remove()">
+                        <i class="material-icons">delete</i>
+                    </button>
+                </td>
+            `;
+
+            tbody.appendChild(row);
+
+            document.getElementById("nome").value = "";
+            document.getElementById("numero").value = "";
+            M.updateTextFields();
+        }
+
+        function calcola() {
+            let checkboxes = document.querySelectorAll(".selezione:checked");
+            if (checkboxes.length === 0) {
+                M.toast({html: "Seleziona almeno una riga!"});
+                return;
+            }
+
+            let X = 0;
+
+            checkboxes.forEach(cb => {
+                let row = cb.closest("tr");
+                let numero = parseFloat(row.children[2].innerText);
+                X += 1 / numero;
+            });
+
+            let result = ((1 - X) / X) * 100;
+
+            document.getElementById("result-value").textContent =
+                `Il risultato è: ${result.toFixed(4)}%`;
+
+            document.getElementById("result-card").style.display = "block";
+        }
+    </script>
+
+</body>
+</html>
